@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drakonys — Élevage de Dragons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- PAGE: HOME -->
+  <div id="page-home" class="page active">
+    <div class="home-bg">
+      <div class="home-overlay"></div>
+      <header class="home-header">
+        <div class="logo-container">
+          <span class="logo-dragon">🐉</span>
+          <h1 class="logo-title">Drakonys</h1>
+        </div>
+        <nav class="home-nav">
+          <button class="btn btn-ghost" onclick="showPage('login')">Se connecter</button>
+          <button class="btn btn-primary" onclick="showPage('register')">Commencer</button>
+        </nav>
+      </header>
+
+      <main class="home-hero">
+        <div class="hero-content">
+          <p class="hero-tagline">Royaume des Dragons Légendaires</p>
+          <h2 class="hero-title">Élevez. Combattez.<br>Devenez Légendaire.</h2>
+          <p class="hero-desc">
+            Entrez dans le monde de Drakonys — élevez des dragons uniques, forgez des alliances,
+            dominez les arènes de combat et construisez votre légende dans ce royaume fantastique.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-large" onclick="showPage('register')">
+              Commencer l'aventure
+            </button>
+            <button class="btn btn-outline btn-large" onclick="showPage('login')">
+              J'ai déjà un compte
+            </button>
+          </div>
+        </div>
+        <div class="hero-dragons">
+          <div class="floating-dragon d1">🔥</div>
+          <div class="floating-dragon d2">💧</div>
+          <div class="floating-dragon d3">🌿</div>
+          <div class="floating-dragon d4">⚡</div>
+          <div class="floating-dragon d5">⛰️</div>
+          <div class="floating-dragon d6">🌾</div>
+        </div>
+      </main>
+
+      <section class="features-section">
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🥚</div>
+            <h3>Élevage</h3>
+            <p>Accouplez vos dragons pour créer de nouvelles lignées avec des statistiques héritées.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚔️</div>
+            <h3>Combat</h3>
+            <p>Affrontez des créatures sauvages pour gagner de l'expérience, de l'or et de la gloire.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🏪</div>
+            <h3>Marché</h3>
+            <p>Achetez et vendez des dragons avec d'autres joueurs. Faites fructifier votre fortune.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3>Classement</h3>
+            <p>Grimpez dans le classement mondial et prouvez que vous êtes le meilleur Maître Dragon.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- PAGE: LOGIN -->
+  <div id="page-login" class="page">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <span>🐉</span>
+          <h2>Drakonys</h2>
+        </div>
+        <h3 class="auth-title">Connexion</h3>
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="votre@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Mot de passe</label>
+            <input type="password" id="login-password" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+            Se connecter
+          </button>
+        </form>
+        <p class="auth-switch">
+          Pas de compte ?
+          <a href="#" onclick="showPage('register')">Créer un compte</a>
+        </p>
+        <p class="auth-switch">
+          <a href="#" onclick="showPage('home')">← Retour à l'accueil</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: REGISTER -->
+  <div id="page-register" class="page">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <span>🐉</span>
+          <h2>Drakonys</h2>
+        </div>
+        <h3 class="auth-title">Créer un compte</h3>
+        <div id="register-error" class="alert alert-error hidden"></div>
+        <form id="register-form" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="reg-username">Nom de Maître Dragon</label>
+            <input type="text" id="reg-username" placeholder="Nom unique (3-20 caractères)" required minlength="3" maxlength="20">
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" placeholder="votre@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Mot de passe</label>
+            <input type="password" id="reg-password" placeholder="Minimum 6 caractères" required minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="register-btn">
+            Créer mon compte
+          </button>
+        </form>
+        <p class="auth-switch">
+          Déjà un compte ?
+          <a href="#" onclick="showPage('login')">Se connecter</a>
+        </p>
+        <p class="auth-switch">
+          <a href="#" onclick="showPage('home')">← Retour à l'accueil</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: CHOOSE DRAGON -->
+  <div id="page-choose-dragon" class="page">
+    <div class="auth-container choose-dragon-container">
+      <div class="auth-card choose-card">
+        <div class="auth-logo">
+          <span>🥚</span>
+          <h2>Votre Premier Dragon</h2>
+        </div>
+        <p class="choose-intro">Bienvenue, Maître Dragon! Choisissez votre compagnon de légende.</p>
+        <div id="choose-error" class="alert alert-error hidden"></div>
+        <form id="choose-dragon-form" onsubmit="handleChooseDragon(event)">
+          <div class="form-group">
+            <label for="dragon-name">Nom de votre dragon</label>
+            <input type="text" id="dragon-name" placeholder="Donnez-lui un nom épique..." required maxlength="30">
+          </div>
+          <div class="form-group">
+            <label>Choisissez sa race</label>
+            <div class="race-grid" id="race-grid">
+              <!-- filled by JS -->
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Genre</label>
+            <div class="gender-select">
+              <label class="gender-option">
+                <input type="radio" name="dragon-gender" value="M" checked>
+                <span class="gender-btn">♂ Mâle</span>
+              </label>
+              <label class="gender-option">
+                <input type="radio" name="dragon-gender" value="F">
+                <span class="gender-btn">♀ Femelle</span>
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="choose-btn">
+            Choisir ce dragon
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: GAME -->
+  <div id="page-game" class="page">
+    <div class="game-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-logo">🐉</span>
+          <div>
+            <div class="sidebar-title">Drakonys</div>
+            <div class="sidebar-user" id="sidebar-username">—</div>
+          </div>
+        </div>
+
+        <div class="user-stats-mini" id="user-stats-mini">
+          <div class="stat-mini">
+            <span>⚔️ Niv.</span><span id="mini-level">1</span>
+          </div>
+          <div class="stat-mini">
+            <span>💰</span><span id="mini-gold">0</span>
+          </div>
+          <div class="stat-mini">
+            <span>⭐</span><span id="mini-rep">0</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-view="dragons" onclick="navigate('dragons')">
+            <span class="nav-icon">🐲</span> Mon Dragon
+          </button>
+          <button class="nav-item" data-view="elevage" onclick="navigate('elevage')">
+            <span class="nav-icon">🥚</span> Élevage
+          </button>
+          <button class="nav-item" data-view="market" onclick="navigate('market')">
+            <span class="nav-icon">🏪</span> Marché
+          </button>
+          <button class="nav-item" data-view="shop" onclick="navigate('shop')">
+            <span class="nav-icon">🛒</span> Boutique
+          </button>
+          <button class="nav-item" data-view="combat" onclick="navigate('combat')">
+            <span class="nav-icon">⚔️</span> Combats
+          </button>
+          <button class="nav-item" data-view="leaderboard" onclick="navigate('leaderboard')">
+            <span class="nav-icon">🏆</span> Classement
+          </button>
+          <button class="nav-item" data-view="news" onclick="navigate('news')">
+            <span class="nav-icon">📜</span> Actualités
+          </button>
+          <button class="nav-item admin-only hidden" data-view="admin" onclick="navigate('admin')">
+            <span class="nav-icon">⚙️</span> Admin
+          </button>
+        </nav>
+
+        <button class="btn btn-ghost sidebar-logout" onclick="handleLogout()">
+          Déconnexion
+        </button>
+      </aside>
+
+      <!-- Mobile header -->
+      <div class="mobile-header">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <span class="mobile-title">🐉 Drakonys</span>
+        <div class="mobile-gold" id="mobile-gold">💰 0</div>
+      </div>
+
+      <!-- Main content -->
+      <main class="game-main" id="game-main">
+        <!-- VIEW: Dragons -->
+        <div id="view-dragons" class="view active">
+          <div class="view-header">
+            <h2>Mes Dragons</h2>
+            <button class="btn btn-primary" onclick="refreshDragons()">↻ Actualiser</button>
+          </div>
+          <div id="dragons-list" class="dragons-grid">
+            <div class="loading-spinner">Chargement...</div>
+          </div>
+        </div>
+
+        <!-- VIEW: Elevage -->
+        <div id="view-elevage" class="view">
+          <div class="view-header">
+            <h2>Élevage & Œufs</h2>
+          </div>
+          <div class="elevage-content">
+            <section class="section-card">
+              <h3>🥚 Mes Œufs</h3>
+              <div id="eggs-list">Chargement...</div>
+            </section>
+            <section class="section-card">
+              <h3>💕 Accouplement</h3>
+              <p class="section-desc">Choisissez deux dragons de genre différent pour créer un œuf. Coût: 200 or. Incubation: 24h.</p>
+              <div id="breed-form">
+                <div class="breed-selects">
+                  <div class="form-group">
+                    <label>Dragon Mâle</label>
+                    <select id="breed-male" class="select-dark">
+                      <option value="">Chargement...</option>
+                    </select>
+                  </div>
+                  <div class="breed-heart">💕</div>
+                  <div class="form-group">
+                    <label>Dragon Femelle</label>
+                    <select id="breed-female" class="select-dark">
+                      <option value="">Chargement...</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary" onclick="breedDragons()">Accoupler (200 or)</button>
+                <div id="breed-result" class="alert hidden"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- VIEW: Market -->
+        <div id="view-market" class="view">
+          <div class="view-header">
+            <h2>Marché des Dragons</h2>
+            <button class="btn btn-primary" onclick="loadMarket()">↻ Actualiser</button>
+          </div>
+          <div class="market-tabs">
+            <button class="tab-btn active" onclick="switchMarketTab('buy')">Acheter</button>
+            <button class="tab-btn" onclick="switchMarketTab('sell')">Mes annonces</button>
+          </div>
+          <div id="market-buy" class="market-panel active">
+            <div id="market-listings" class="dragons-grid">Chargement...</div>
+          </div>
+          <div id="market-sell" class="market-panel">
+            <div id="my-listings"></div>
+            <hr class="divider">
+            <h3>Mettre en vente un dragon</h3>
+            <div class="sell-form">
+              <div class="form-group">
+                <label>Choisir un dragon</label>
+                <select id="sell-dragon" class="select-dark">
+                  <option value="">Sélectionnez un dragon</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Prix (or)</label>
+                <input type="number" id="sell-price" min="1" placeholder="Prix en or" class="input-dark">
+              </div>
+              <button class="btn btn-primary" onclick="listDragonForSale()">Mettre en vente</button>
+              <div id="sell-result" class="alert hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW: Shop -->
+        <div id="view-shop" class="view">
+          <div class="view-header">
+            <h2>Boutique</h2>
+          </div>
+          <div class="shop-content">
+            <section class="section-card">
+              <h3>🛒 Articles disponibles</h3>
+              <div id="shop-items" class="shop-grid">Chargement...</div>
+            </section>
+            <section class="section-card">
+              <h3>🎒 Mon inventaire</h3>
+              <div id="inventory-list">Chargement...</div>
+            </section>
+          </div>
+        </div>
+
+        <!-- VIEW: Combat -->
+        <div id="view-combat" class="view">
+          <div class="view-header">
+            <h2>Arène de Combat</h2>
+          </div>
+          <div class="combat-content">
+            <section class="section-card combat-setup">
+              <h3>⚔️ Nouveau Combat</h3>
+              <div class="combat-form">
+                <div class="form-group">
+                  <label>Choisir votre champion</label>
+                  <select id="combat-dragon" class="select-dark" onchange="updateCombatDragonInfo()">
+                    <option value="">Sélectionnez un dragon</option>
+                  </select>
+                </div>
+                <div id="combat-dragon-info" class="combat-dragon-preview hidden"></div>
+                <div class="form-group">
+                  <label>Choisir votre adversaire</label>
+                  <div class="enemies-grid" id="enemies-grid">
+                    <!-- filled by JS -->
+                  </div>
+                </div>
+                <button class="btn btn-danger btn-large" onclick="startCombat()" id="fight-btn" disabled>
+                  ⚔️ Combattre!
+                </button>
+                <div id="combat-cooldown" class="cooldown-info hidden"></div>
+              </div>
+            </section>
+
+            <section class="section-card" id="combat-result-section" style="display:none">
+              <h3 id="combat-result-title">Résultat</h3>
+              <div id="combat-result-content"></div>
+            </section>
+
+            <section class="section-card">
+              <h3>📜 Historique des combats</h3>
+              <div id="combat-history">Chargement...</div>
+            </section>
+          </div>
+        </div>
+
+        <!-- VIEW: Leaderboard -->
+        <div id="view-leaderboard" class="view">
+          <div class="view-header">
+            <h2>Classement Mondial</h2>
+          </div>
+          <div class="leaderboard-tabs">
+            <button class="tab-btn active" onclick="switchLeaderboardTab('players')">Joueurs</button>
+            <button class="tab-btn" onclick="switchLeaderboardTab('dragons')">Dragons</button>
+          </div>
+          <div id="lb-players" class="lb-panel active">
+            <div id="lb-players-content">Chargement...</div>
+          </div>
+          <div id="lb-dragons" class="lb-panel">
+            <div id="lb-dragons-content">Chargement...</div>
+          </div>
+        </div>
+
+        <!-- VIEW: News -->
+        <div id="view-news" class="view">
+          <div class="view-header">
+            <h2>Actualités</h2>
+          </div>
+          <div id="news-list">Chargement...</div>
+        </div>
+
+        <!-- VIEW: Admin -->
+        <div id="view-admin" class="view">
+          <div class="view-header">
+            <h2>Panneau d'Administration</h2>
+          </div>
+          <div class="admin-grid">
+            <section class="section-card">
+              <h3>📊 Statistiques</h3>
+              <div id="admin-stats">Chargement...</div>
+            </section>
+
+            <section class="section-card">
+              <h3>📰 Publier une actualité</h3>
+              <div class="form-group">
+                <label>Titre</label>
+                <input type="text" id="news-title" class="input-dark" placeholder="Titre de l'actualité">
+              </div>
+              <div class="form-group">
+                <label>Contenu</label>
+                <textarea id="news-content" class="input-dark textarea-dark" placeholder="Contenu de l'actualité..." rows="4"></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="postNews()">Publier</button>
+              <div id="news-post-result" class="alert hidden"></div>
+            </section>
+
+            <section class="section-card">
+              <h3>💰 Donner de l'or</h3>
+              <div id="admin-users-select">Chargement...</div>
+              <div class="form-group">
+                <label>Montant</label>
+                <input type="number" id="gold-amount" class="input-dark" placeholder="Montant d'or" min="1">
+              </div>
+              <button class="btn btn-primary" onclick="giveGold()">Donner l'or</button>
+              <div id="give-gold-result" class="alert hidden"></div>
+            </section>
+
+            <section class="section-card">
+              <h3>👥 Liste des joueurs</h3>
+              <div id="admin-users-list">Chargement...</div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- TOAST notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Modal for dragon details -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
