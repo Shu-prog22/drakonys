@@ -1,17 +1,14 @@
-const Database = require('better-sqlite3');
-const path = require('path');
+const { Pool } = require('pg');
 
-const dbPath = process.env.DB_PATH || path.join(__dirname, 'drakonys.db');
-const db = new Database(dbPath);
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false
+});
 
-// Enable WAL mode for better performance
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
-
-function initDatabase() {
-  db.exec(`
+async function initDatabase() {
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       username TEXT UNIQUE NOT NULL,
       email TEXT UNIQUE NOT NULL,
       password_hash TEXT NOT NULL,
@@ -21,12 +18,14 @@ function initDatabase() {
       reputation INTEGER DEFAULT 0,
       is_admin INTEGER DEFAULT 0,
       reset_token TEXT,
-      reset_expires INTEGER,
-      created_at INTEGER DEFAULT (unixepoch())
-    );
+      reset_expires BIGINT,
+      created_at BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
+    )
+  `);
 
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS dragons (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       owner_id INTEGER REFERENCES users(id),
       name TEXT NOT NULL,
       race TEXT NOT NULL,
@@ -45,49 +44,59 @@ function initDatabase() {
       parent1_id INTEGER,
       parent2_id INTEGER,
       generation INTEGER DEFAULT 1,
-      created_at INTEGER DEFAULT (unixepoch())
-    );
+      created_at BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
+    )
+  `);
 
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS eggs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       owner_id INTEGER REFERENCES users(id),
       parent1_id INTEGER,
       parent2_id INTEGER,
       race TEXT NOT NULL,
-      incubation_end INTEGER NOT NULL,
+      incubation_end BIGINT NOT NULL,
       hatched INTEGER DEFAULT 0,
-      created_at INTEGER DEFAULT (unixepoch())
-    );
+      created_at BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
+    )
+  `);
 
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
       type TEXT NOT NULL,
       effect TEXT NOT NULL,
       effect_value INTEGER NOT NULL,
       price INTEGER NOT NULL,
       description TEXT
-    );
+    )
+  `);
 
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS inventory (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER REFERENCES users(id),
       item_id INTEGER REFERENCES items(id),
       quantity INTEGER DEFAULT 1,
       UNIQUE(user_id, item_id)
-    );
+    )
+  `);
 
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS actions_cooldown (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       user_id INTEGER REFERENCES users(id),
       dragon_id INTEGER REFERENCES dragons(id),
       action_type TEXT NOT NULL,
-      last_action INTEGER NOT NULL,
+      last_action BIGINT NOT NULL,
       UNIQUE(user_id, dragon_id, action_type)
-    );
+    )
+  `);
 
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS combat_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       attacker_id INTEGER REFERENCES dragons(id),
       defender_name TEXT NOT NULL,
       defender_race TEXT,
@@ -95,25 +104,29 @@ function initDatabase() {
       xp_gained INTEGER DEFAULT 0,
       gold_gained INTEGER DEFAULT 0,
       log TEXT,
-      created_at INTEGER DEFAULT (unixepoch())
-    );
+      created_at BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
+    )
+  `);
 
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS news (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       title TEXT NOT NULL,
       content TEXT NOT NULL,
       author_id INTEGER REFERENCES users(id),
-      created_at INTEGER DEFAULT (unixepoch())
-    );
+      created_at BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
+    )
+  `);
 
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS market_listings (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id SERIAL PRIMARY KEY,
       seller_id INTEGER REFERENCES users(id),
       dragon_id INTEGER REFERENCES dragons(id),
       price INTEGER NOT NULL,
-      created_at INTEGER DEFAULT (unixepoch())
-    );
+      created_at BIGINT DEFAULT EXTRACT(EPOCH FROM NOW())::BIGINT
+    )
   `);
 }
 
-module.exports = { db, initDatabase };
+module.exports = { pool, initDatabase };

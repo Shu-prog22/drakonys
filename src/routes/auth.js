@@ -1,6 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
-const { db } = require('../../database');
+const { pool } = require('../../database');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -29,18 +29,22 @@ router.post('/register', async (req, res) => {
   }
 
   try {
-    const existing = db.prepare('SELECT id FROM users WHERE username = ? OR email = ?').get(username, email);
+    const existing = (await pool.query('SELECT id FROM users WHERE username = $1 OR email = $2', [username, email])).rows[0];
     if (existing) {
       return res.status(409).json({ error: 'Ce nom d\'utilisateur ou email est déjà utilisé.' });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const result = db.prepare(
-      'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)'
-    ).run(username, email, passwordHash);
+    const insertResult = await pool.query(
+      'INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id',
+      [username, email, passwordHash]
+    );
 
-    const userId = result.lastInsertRowid;
-    const user = db.prepare('SELECT id, username, email, level, xp, gold, reputation, is_admin FROM users WHERE id = ?').get(userId);
+    const userId = insertResult.rows[0].id;
+    const user = (await pool.query(
+      'SELECT id, username, email, level, xp, gold, reputation, is_admin FROM users WHERE id = $1',
+      [userId]
+    )).rows[0];
 
     req.session.userId = user.id;
     req.session.username = user.username;
@@ -62,7 +66,7 @@ router.post('/login', async (req, res) => {
   }
 
   try {
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    const user = (await pool.query('SELECT * FROM users WHERE email = $1', [email])).rows[0];
     if (!user) {
       return res.status(401).json({ error: 'Email ou mot de passe incorrect.' });
     }
@@ -76,7 +80,7 @@ router.post('/login', async (req, res) => {
     req.session.username = user.username;
     req.session.isAdmin = user.is_admin === 1;
 
-    const dragonCount = db.prepare('SELECT COUNT(*) as c FROM dragons WHERE owner_id = ?').get(user.id);
+    const dragonCount = (await pool.query('SELECT COUNT(*) as c FROM dragons WHERE owner_id = $1', [user.id])).rows[0];
 
     res.json({
       user: {
@@ -89,7 +93,7 @@ router.post('/login', async (req, res) => {
         reputation: user.reputation,
         is_admin: user.is_admin
       },
-      needsDragon: dragonCount.c === 0
+      needsDragon: parseInt(dragonCount.c) === 0
     });
   } catch (err) {
     console.error('Login error:', err);
@@ -106,16 +110,24 @@ router.post('/logout', (req, res) => {
 });
 
 // GET /api/auth/me
-router.get('/me', requireAuth, (req, res) => {
-  const user = db.prepare('SELECT id, username, email, level, xp, gold, reputation, is_admin FROM users WHERE id = ?').get(req.session.userId);
-  if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé.' });
+router.get('/me', requireAuth, async (req, res) => {
+  try {
+    const user = (await pool.query(
+      'SELECT id, username, email, level, xp, gold, reputation, is_admin FROM users WHERE id = $1',
+      [req.session.userId]
+    )).rows[0];
+    if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé.' });
 
-  const dragonCount = db.prepare('SELECT COUNT(*) as c FROM dragons WHERE owner_id = ?').get(user.id);
-  res.json({ ...user, dragonCount: dragonCount.c });
+    const dragonCount = (await pool.query('SELECT COUNT(*) as c FROM dragons WHERE owner_id = $1', [user.id])).rows[0];
+    res.json({ ...user, dragonCount: parseInt(dragonCount.c) });
+  } catch (err) {
+    console.error('Me error:', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
+  }
 });
 
 // POST /api/auth/choose-dragon
-router.post('/choose-dragon', requireAuth, (req, res) => {
+router.post('/choose-dragon', requireAuth, async (req, res) => {
   const { name, race, gender } = req.body;
 
   if (!name || !race || !gender) {
@@ -130,18 +142,24 @@ router.post('/choose-dragon', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'Genre invalide (M ou F).' });
   }
 
-  const existing = db.prepare('SELECT COUNT(*) as c FROM dragons WHERE owner_id = ?').get(req.session.userId);
-  if (existing.c > 0) {
-    return res.status(400).json({ error: 'Vous avez déjà choisi votre dragon de départ.' });
+  try {
+    const existing = (await pool.query('SELECT COUNT(*) as c FROM dragons WHERE owner_id = $1', [req.session.userId])).rows[0];
+    if (parseInt(existing.c) > 0) {
+      return res.status(400).json({ error: 'Vous avez déjà choisi votre dragon de départ.' });
+    }
+
+    const stats = RACE_STATS[race];
+    const result = await pool.query(
+      'INSERT INTO dragons (owner_id, name, race, gender, strength, agility, magic) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
+      [req.session.userId, name, race, gender, stats.strength, stats.agility, stats.magic]
+    );
+
+    const dragon = (await pool.query('SELECT * FROM dragons WHERE id = $1', [result.rows[0].id])).rows[0];
+    res.status(201).json({ dragon });
+  } catch (err) {
+    console.error('Choose-dragon error:', err);
+    res.status(500).json({ error: 'Erreur serveur.' });
   }
-
-  const stats = RACE_STATS[race];
-  const result = db.prepare(
-    'INSERT INTO dragons (owner_id, name, race, gender, strength, agility, magic) VALUES (?, ?, ?, ?, ?, ?, ?)'
-  ).run(req.session.userId, name, race, gender, stats.strength, stats.agility, stats.magic);
-
-  const dragon = db.prepare('SELECT * FROM dragons WHERE id = ?').get(result.lastInsertRowid);
-  res.status(201).json({ dragon });
 });
 
 module.exports = router;
